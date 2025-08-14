@@ -1,0 +1,32 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Step 1: Basic Entrepreneur Info
+model Step1Submission {
+  id                Int      @id @default(autoincrement())
+  aadhaar_number     String?  @db.VarChar(12)
+  entrepreneur_name  String?  @db.VarChar(100)
+  createdAt         DateTime @default(now())
+
+  // Relation to Step 2
+  step2             Step2Submission?
+}
+
+// Step 2: PAN & Business Info
+model Step2Submission {
+  id                   Int      @id @default(autoincrement())
+  step1Id              Int      @unique
+  type_of_organisation String
+  pan_number           String   @db.VarChar(10)
+  pan_holder_name      String
+  dob_or_doi_as_per_pan DateTime
+
+  step1                Step1Submission @relation(fields: [step1Id], references: [id])
+  createdAt            DateTime        @default(now())
+}
